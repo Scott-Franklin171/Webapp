@@ -37,10 +37,10 @@ setupGenreSelection();
 const questionSets = {
         'Music': [
                 { q: 'What is weezer\'s best hit?', choices: ['Say It Ain\'t So','Island in the Sun','Buddy Holly'], a: 2 },
-                { q: 'Who is known for the 2008 hit "Poker Face"?', choices: ['Katy Perry','Lady Gaga','Rihanna'], a: 1 },
-                { q: 'Which artist became the first musician to reach 100 million monthly listeners on Spotify?', choices: ['Drake','The Weeknd','Ed Sheeran'], a: 1 },
-                { q: 'What genre is Linkin Park?', choices: ['Rock','Pop','Hip Hop'], a: 0 },
                 { q: 'What is Foo Fighters most popular song?', choices: ['Everlong','The Pretender','Best of You'], a: 0 },
+                { q: 'Who is known for the 2008 hit "Poker Face"?', choices: ['Katy Perry','Lady Gaga','Rihanna'], a: 1 },
+                { q: 'What genre is Linkin Park?', choices: ['Rock','Pop','Hip Hop'], a: 0 },
+                { q: 'Which artist became the first musician to reach 100 million monthly listeners on Spotify?', choices: ['Drake','The Weeknd','Ed Sheeran'], a: 1 },
                 { q: 'What is Metallica famous for?', choices: ['Heavy Metal','Pop','Jazz'], a: 0 }
         ],
         'Movies and TV': [
@@ -69,6 +69,21 @@ const questionSets = {
                 { q: 'Which game is famous for a gamemode called "Zombies"?', choices: ['Call of Duty','Halo','Gears of War'], a: 0 }
         ]
 };
+
+        const imageSources = {
+                'Music': 'music1.png',
+                'Movies and TV': 'series1.png',
+                'Famous places': 'places1.png',
+                'Video Games': 'games1.png'
+        };
+
+        function shuffle(array) {
+                for (let i = array.length - 1; i > 0; i -= 1) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+        }
 
 function initQuestionsPage() {
         const quizContainer = document.getElementById('quiz');
@@ -105,7 +120,7 @@ function initQuestionsPage() {
                                 if (currentIndex >= questions.length) {
                                         localStorage.setItem('quizScore', String(score));
                                         localStorage.setItem('totalQuestions', String(questions.length));
-                                        window.location.href = 'results.html';
+                                        window.location.href = 'image.html';
                                 } else {
                                         renderQuestion();
                                 }
@@ -120,6 +135,147 @@ function initQuestionsPage() {
 }
 
 initQuestionsPage();
+
+function initImagePage() {
+        const puzzleBoard = document.getElementById('puzzleBoard');
+        if (!puzzleBoard) return;
+
+        const selectedGenre = localStorage.getItem('selectedGenre') || 'Music';
+        const imageSrc = imageSources[selectedGenre] || imageSources['Music'];
+        const puzzleTitle = document.getElementById('puzzleTitle');
+        const puzzleMessage = document.getElementById('puzzleMessage');
+        const submitButton = document.getElementById('submitButton');
+        const timerValue = document.getElementById('timerValue');
+        const scoreValue = document.getElementById('scoreValue');
+        const totalValue = document.getElementById('totalValue');
+
+        const quizScore = parseInt(localStorage.getItem('quizScore')) || 0;
+        const totalPieces = 6;
+        const visiblePieces = quizScore > 0 ? quizScore : 6;
+
+        if (totalValue) {
+                totalValue.textContent = visiblePieces;
+        }
+
+        if (puzzleTitle) {
+                puzzleTitle.textContent = `Rebuild the image: ${selectedGenre}`;
+        }
+
+        const correctOrder = Array.from({ length: totalPieces }, (_, i) => i);
+        let currentOrder = shuffle(correctOrder.slice());
+        let selectedPieceIndex = null;
+        let timeRemaining = 30; 
+        let timerInterval = null;
+
+        function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function calculateScore() {
+                let correct = 0;
+                for (let i = 0; i < visiblePieces; i++) {
+                        if (currentOrder[i] === correctOrder[i]) {
+                                correct += 1;
+                        }
+                }
+                return correct;
+        }
+
+        function updateScore() {
+                const score = calculateScore();
+                if (scoreValue) {
+                        scoreValue.textContent = score;
+                }
+        }
+
+        function startTimer() {
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                        timeRemaining -= 1;
+                        if (timerValue) {
+                                timerValue.textContent = formatTime(timeRemaining);
+                        }
+                        if (timeRemaining <= 0) {
+                                clearInterval(timerInterval);
+                                handleSubmit();
+                        }
+                }, 1000);
+        }
+
+        function buildPiece(index) {
+                const row = Math.floor(index / 3);
+                const col = index % 3;
+                const piece = document.createElement('div');
+                piece.className = 'puzzle-piece';
+                
+                
+                if (index < visiblePieces) {
+                        piece.style.backgroundImage = `url(${imageSrc})`;
+                        piece.style.backgroundPosition = `${col * 50}% ${row * 100}%`;
+                } else {
+                        piece.classList.add('hidden-piece');
+                }
+                
+                piece.dataset.pieceIndex = index;
+                piece.tabIndex = 0;
+                return piece;
+        }
+
+        function renderBoard() {
+                puzzleBoard.innerHTML = '';
+                currentOrder.forEach(pieceIndex => {
+                        const piece = buildPiece(pieceIndex);
+                        if (pieceIndex === selectedPieceIndex) {
+                                piece.classList.add('selected');
+                        }
+                        piece.addEventListener('click', () => {
+                                if (selectedPieceIndex === null) {
+                                        selectedPieceIndex = pieceIndex;
+                                        renderBoard();
+                                        return;
+                                }
+
+                                if (selectedPieceIndex === pieceIndex) {
+                                        selectedPieceIndex = null;
+                                        renderBoard();
+                                        return;
+                                }
+
+                                const firstIndex = currentOrder.indexOf(selectedPieceIndex);
+                                const secondIndex = currentOrder.indexOf(pieceIndex);
+                                [currentOrder[firstIndex], currentOrder[secondIndex]] = [currentOrder[secondIndex], currentOrder[firstIndex]];
+                                selectedPieceIndex = null;
+                                renderBoard();
+                                updateScore();
+                        });
+                        puzzleBoard.appendChild(piece);
+                });
+        }
+
+        function handleSubmit() {
+                if (timerInterval) clearInterval(timerInterval);
+                const puzzleScore = calculateScore();
+                localStorage.setItem('puzzleScore', String(puzzleScore));
+                window.location.href = 'results.html';
+        }
+
+        if (puzzleMessage) {
+                puzzleMessage.textContent = `Tap two pieces to swap them. You have ${visiblePieces} pieces to arrange.`;
+        }
+
+        if (submitButton) {
+                submitButton.textContent = 'Submit Answer';
+                submitButton.addEventListener('click', handleSubmit);
+        }
+
+        renderBoard();
+        updateScore();
+        startTimer();
+}
+
+initImagePage();
 
 if (themeToggle) {
         themeToggle.addEventListener('click', () => {
@@ -136,10 +292,16 @@ if (themeToggle) {
 
         const score = localStorage.getItem('quizScore');
         const total = localStorage.getItem('totalQuestions');
+        const puzzleScore = localStorage.getItem('puzzleScore');
+        const puzzleTotal = localStorage.getItem('quizScore') || 6;
         const genre = localStorage.getItem('selectedGenre') || 'Music';
         const resultText = document.getElementById('resultText');
+        const quizScoreNum = parseInt(score) || 0;
+        const puzzleScoreNum = parseInt(puzzleScore) || 0;
+        const finalScore = quizScoreNum * puzzleScoreNum;
+        
         if (resultText) {
-                resultText.textContent = `Genre: ${genre} — Score: ${score || 0}/${total || 0}`;
+                resultText.textContent = `Genre: ${genre}\n\nQuiz Score: ${quizScoreNum}/${total || 0}\nPuzzle Score: ${puzzleScoreNum}/${puzzleTotal || 0}\n\nFinal Score: ${finalScore}\n(${quizScoreNum} × ${puzzleScoreNum})`;
         }
 
         const retry = document.getElementById('retry');

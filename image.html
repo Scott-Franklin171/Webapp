@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Puzzle</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="body">
+    <section class="section">
+        <img src="logo.png" alt="Logo" class="logo">
+        <div class="title-genre">
+            <p class="title-text-genre">Rebuild the image</p>
+        </div>
+        <div class="quiz-container puzzle-page">
+            <div class="puzzle-header">
+                <h2 id="puzzleTitle">Rebuild the image</h2>
+                <p id="puzzleInstruction">Tap two pieces to swap them and reconstruct the picture.</p>
+                <div class="puzzle-stats">
+                    <p id="timerDisplay" class="timer-display">Time: <span id="timerValue">0:30</span></p>
+                    <p id="scoreDisplay" class="score-display">Score: <span id="scoreValue">0</span>/<span id="totalValue">6</span></p>
+                </div>
+            </div>
+            <div id="puzzleBoard" class="puzzle-board"></div>
+            <div class="puzzle-message" id="puzzleMessage"></div>
+            <button id="submitButton" class="choice-button">Submit Answer</button>
+        </div>
+    </section>
+    <script src="script.js"></script>
+</body>
+</html>
