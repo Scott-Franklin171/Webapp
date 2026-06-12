@@ -1,4 +1,10 @@
 const themeToggle = document.querySelector('.theme-toggle');
+const difficultySelect = document.querySelector('.difficulty-select');
+const difficultySettings = {
+        easy: { minVisiblePieces: 4, totalPieces: 4, gridSize: 2, baseTime: 45 },
+        medium: { minVisiblePieces: 5, totalPieces: 9, gridSize: 3, baseTime: 35 },
+        hard: { minVisiblePieces: 6, totalPieces: 16, gridSize: 4, baseTime: 25 }
+};
 
 function loadTheme() {
         let savedTheme = localStorage.getItem('theme');
@@ -33,6 +39,16 @@ function setupGenreSelection() {
 }
 
 setupGenreSelection();
+setupDifficultySelection();
+
+function setupDifficultySelection() {
+        if (!difficultySelect) return;
+        const savedDifficulty = localStorage.getItem('puzzleDifficulty') || 'medium';
+        difficultySelect.value = savedDifficulty;
+        difficultySelect.addEventListener('change', () => {
+                localStorage.setItem('puzzleDifficulty', difficultySelect.value);
+        });
+}
 
 const questionSets = {
         'Music': [
@@ -71,10 +87,22 @@ const questionSets = {
 };
 
         const imageSources = {
-                'Music': 'music1.png',
-                'Movies and TV': 'series1.png',
-                'Famous places': 'places1.png',
-                'Video Games': 'games1.png'
+                'Music': [
+                        'music1.png',
+                        'music2.png'
+                ],
+                'Movies and TV': [
+                        'movie1.png',
+                        'series1.png'
+                ],
+                'Famous places': [
+                        'places1.png',
+                        'places2.png'
+                ],
+                'Video Games': [
+                        'games1.png',
+                        'games2.png'
+                ]
         };
 
         function shuffle(array) {
@@ -110,12 +138,14 @@ function initQuestionsPage() {
                 const choicesDiv = document.createElement('div');
                 choicesDiv.className = 'choices';
 
-                q.choices.forEach((choice, idx) => {
+                const shuffledChoices = shuffle(q.choices.map((choice, idx) => ({ choice, isCorrect: idx === q.a })));
+
+                shuffledChoices.forEach((item) => {
                         const btn = document.createElement('button');
-                        btn.textContent = choice;
+                        btn.textContent = item.choice;
                         btn.className = 'choice-button';
                         btn.addEventListener('click', () => {
-                                if (idx === q.a) score += 1;
+                                if (item.isCorrect) score += 1;
                                 currentIndex += 1;
                                 if (currentIndex >= questions.length) {
                                         localStorage.setItem('quizScore', String(score));
@@ -141,7 +171,8 @@ function initImagePage() {
         if (!puzzleBoard) return;
 
         const selectedGenre = localStorage.getItem('selectedGenre') || 'Music';
-        const imageSrc = imageSources[selectedGenre] || imageSources['Music'];
+        const imageSrcArray = imageSources[selectedGenre] || imageSources['Music'];
+        const imageSrc = imageSrcArray[Math.floor(Math.random() * imageSrcArray.length)];
         const puzzleTitle = document.getElementById('puzzleTitle');
         const puzzleMessage = document.getElementById('puzzleMessage');
         const submitButton = document.getElementById('submitButton');
@@ -150,11 +181,20 @@ function initImagePage() {
         const totalValue = document.getElementById('totalValue');
 
         const quizScore = parseInt(localStorage.getItem('quizScore')) || 0;
-        const totalPieces = 6;
-        const visiblePieces = quizScore > 0 ? quizScore : 6;
+        const totalQuestions = parseInt(localStorage.getItem('totalQuestions')) || 1;
+        const difficulty = localStorage.getItem('puzzleDifficulty') || 'medium';
+        const diffSettings = difficultySettings[difficulty] || difficultySettings.medium;
+        const totalPieces = diffSettings.totalPieces;
+        const gridSize = diffSettings.gridSize;
+        const visiblePieces = Math.max(1, Math.round((quizScore / totalQuestions) * totalPieces));
+        let timeRemaining = diffSettings.baseTime;
 
         if (totalValue) {
-                totalValue.textContent = visiblePieces;
+                totalValue.textContent = `${visiblePieces}/${totalPieces}`;
+        }
+
+        if (puzzleBoard) {
+                puzzleBoard.style.gridTemplateColumns = `repeat(${gridSize}, minmax(0, 1fr))`;
         }
 
         if (puzzleTitle) {
@@ -164,7 +204,7 @@ function initImagePage() {
         const correctOrder = Array.from({ length: totalPieces }, (_, i) => i);
         let currentOrder = shuffle(correctOrder.slice());
         let selectedPieceIndex = null;
-        let timeRemaining = 30; 
+
         let timerInterval = null;
 
         function formatTime(seconds) {
@@ -205,15 +245,16 @@ function initImagePage() {
         }
 
         function buildPiece(index) {
-                const row = Math.floor(index / 3);
-                const col = index % 3;
+                const row = Math.floor(index / gridSize);
+                const col = index % gridSize;
                 const piece = document.createElement('div');
                 piece.className = 'puzzle-piece';
-                
-                
+
                 if (index < visiblePieces) {
                         piece.style.backgroundImage = `url(${imageSrc})`;
-                        piece.style.backgroundPosition = `${col * 50}% ${row * 100}%`;
+                        const denom = gridSize - 1 || 1;
+                        piece.style.backgroundSize = `${gridSize * 100}% ${gridSize * 100}%`;
+                        piece.style.backgroundPosition = `${col * (100 / denom)}% ${row * (100 / denom)}%`;
                 } else {
                         piece.classList.add('hidden-piece');
                 }
@@ -261,9 +302,6 @@ function initImagePage() {
                 window.location.href = 'results.html';
         }
 
-        if (puzzleMessage) {
-                puzzleMessage.textContent = `Tap two pieces to swap them. You have ${visiblePieces} pieces to arrange.`;
-        }
 
         if (submitButton) {
                 submitButton.textContent = 'Submit Answer';

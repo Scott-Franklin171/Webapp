@@ -31,6 +31,32 @@ body {
   text-align: center;
 }
 
+.setting-row {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.setting-label {
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.difficulty-select {
+  width: 220px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--accent);
+  background: var(--card);
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+  cursor: pointer;
+}
+
 .theme-toggle {
   width: 70px;
   height: 36px;
@@ -120,6 +146,7 @@ body.light-mode .theme-toggle::before {
   top: 10%;
   transform: translateX(-50%);
   text-align: center;
+  z-index: 2;
 }
 
 .title-text-settings {
@@ -139,7 +166,7 @@ body.light-mode .theme-toggle::before {
 .title-text-genre {
   font-size: 2.5em;
   font-weight: bold;
-  margin-bottom: 20px;
+  margin-top: 20px;
   margin: 0;
 }
 
@@ -170,6 +197,13 @@ body.light-mode .theme-toggle::before {
   transform: scale(1.05);
 }
 
+.choices {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
 .logo {
   position: absolute;
   top: 20px;
@@ -178,6 +212,7 @@ body.light-mode .theme-toggle::before {
   height: 200px;
   z-index: 0;
 }
+
 
 .section {
   position: relative;
@@ -193,36 +228,10 @@ body.light-mode .theme-toggle::before {
   max-width: 800px;
   padding: 20px;
   z-index: 1;
-}
-
-.quiz-card {
-  background: var(--card);
-  border-radius: 10px;
-  padding: 20px;
+  background: transparent;
+  border-radius: 0;
   margin: 20px auto;
-  max-width: 600px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.quiz-container h2 {
-  font-size: 2.5rem;
-  margin: 0 0 10px;
-  text-align: center;
-  color: var(--accent);
-}
-
-.quiz-container p {
-  font-size: 1.4rem;
-  margin: 0 0 16px;
-  text-align: center;
-  line-height: 1.4;
-}
-
-.choices {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  margin-top: 12px;
+  box-shadow: none;
 }
 
 .choice-button {
@@ -233,8 +242,8 @@ body.light-mode .theme-toggle::before {
   border-radius: 8px;
   cursor: pointer;
   font-size: 1.25rem;
-  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
-  box-shadow: 0 6px 12px rgba(2,6,23,0.4);
+  transition: transform .12s ease, background .12s ease;
+  box-shadow: none;
 }
 
 .choice-button:hover,
@@ -259,15 +268,16 @@ body.light-mode .theme-toggle::before {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  margin-top: 20px;
+  margin-top: 40px;
+  align-items: stretch;
 }
 
 .puzzle-piece {
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 1 / 1;
   border-radius: 12px;
   background-repeat: no-repeat;
-  background-size: 300% 200%;
+  background-size: cover;
   cursor: pointer;
   border: 3px solid transparent;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;

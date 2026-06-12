@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js');
+        }
+    </script>
     <title>Settings</title>
 </head>
 <body>
@@ -13,8 +18,18 @@
             <p class="title-text-settings">Settings</p>
         </div>
         <div class="settings-content">
-            <p class="theme-text">Changes the theme</p>
-            <button class="theme-toggle"></button>
+            <div class="setting-row">
+                <p class="theme-text">Changes the theme</p>
+                <button class="theme-toggle"></button>
+            </div>
+            <div class="setting-row">
+                <label class="setting-label" for="difficultySelect">Puzzle difficulty</label>
+                <select id="difficultySelect" class="difficulty-select">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
         </div>
         <a href="index.html" class="settings-link">Home</a>
     </section>

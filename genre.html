@@ -4,11 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js');
+        }
+    </script>
     <title>Choose Genre</title>
 </head>
 <body class="body">
     <section class="section">
-        <img src="logo.png" alt="Logo" class="logo">
+        <a href="index.html" class="index-link">
+            <img src="logo.png" alt="Logo" class="logo">
+        </a>
         <div class="title-genre">
             <p class="title-text-genre">Choose a genre</p>
         </div>
@@ -17,6 +24,10 @@
             <button class="genre-button" data-genre="Movies and TV">Movies and TV</button>
             <button class="genre-button" data-genre="Famous places">Famous places</button>
             <button class="genre-button" data-genre="Video Games">Video Games</button>
+        </div>
+
+        <div class="settings">
+        <a href="settingsgenre.html" class="settings-link">Settings</a>
         </div>
     </section>
     
